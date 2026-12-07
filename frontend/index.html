@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresher Job Feed</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1c1f2a; --muted:#6b7280; --accent:#4f46e5; --border:#e5e7eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#11131a; --card:#1b1e28; --text:#eceef5; --muted:#9aa1b2; --accent:#818cf8; --border:#2a2e3b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { position:sticky; top:0; background:var(--bg); padding:12px 14px 10px; border-bottom:1px solid var(--border); z-index:1; }
+  h1 { font-size:1.15rem; margin:0 0 10px; }
+  .controls { display:grid; grid-template-columns:1fr; gap:8px; }
+  input, select { width:100%; padding:12px; font-size:1rem; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--text); }
+  #count { color:var(--muted); font-size:.85rem; margin:8px 2px 0; }
+  main { padding:12px 14px 40px; max-width:720px; margin:0 auto; }
+  .job { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; }
+  .job h2 { font-size:1rem; margin:0 0 4px; }
+  .meta { color:var(--muted); font-size:.88rem; }
+  .tags { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { font-size:.78rem; padding:3px 9px; border-radius:999px; border:1px solid var(--border); }
+  a.apply { display:inline-block; margin-top:10px; color:var(--accent); font-weight:600; text-decoration:none; }
+  .msg { text-align:center; color:var(--muted); padding:30px 10px; }
+  @media (min-width:600px) { .controls { grid-template-columns: 200px 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fresher Job Feed</h1>
+  <div class="controls">
+    <select id="city" aria-label="City"><option value="">All cities</option></select>
+    <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role">
+  </div>
+  <div id="count"></div>
+</header>
+<main id="list"><div class="msg">Loading…</div></main>
+<script>
+const $city = document.getElementById("city");
+const $q = document.getElementById("q");
+const $list = document.getElementById("list");
+const $count = document.getElementById("count");
+let timer, reqId = 0;
+
+function render(jobs) {
+  $list.textContent = "";
+  $count.textContent = jobs.length + (jobs.length === 1 ? " job" : " jobs");
+  if (!jobs.length) {
+    const d = document.createElement("div");
+    d.className = "msg"; d.textContent = "No jobs match. Try another city or keyword.";
+    $list.appendChild(d); return;
+  }
+  for (const j of jobs) {
+    const card = document.createElement("div"); card.className = "job";
+    const h = document.createElement("h2"); h.textContent = j.title;
+    const m = document.createElement("div"); m.className = "meta"; m.textContent = j.company + " · " + j.city;
+    const tags = document.createElement("div"); tags.className = "tags";
+    for (const t of [j.experience, "Posted " + j.posted_on]) {
+      const s = document.createElement("span"); s.className = "tag"; s.textContent = t; tags.appendChild(s);
+    }
+    const a = document.createElement("a"); a.className = "apply"; a.textContent = "View post →";
+    a.href = j.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    card.append(h, m, tags, a); $list.appendChild(card);
+  }
+}
+
+async function load() {
+  const my = ++reqId;
+  const p = new URLSearchParams();
+  if ($city.value) p.set("city", $city.value);
+  if ($q.value.trim()) p.set("q", $q.value.trim());
+  try {
+    const r = await fetch("/jobs?" + p);
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    if (my === reqId) render(data.jobs);   // ignore stale responses
+  } catch (e) {
+    if (my === reqId) { $count.textContent = ""; $list.innerHTML = ""; const d = document.createElement("div"); d.className = "msg"; d.textContent = "Could not load jobs. If the server was asleep, wait a few seconds and retry."; $list.appendChild(d); }
+  }
+}
+
+async function init() {
+  try {
+    const r = await fetch("/jobs");
+    const data = await r.json();
+    [...new Set(data.jobs.map(j => j.city))].sort().forEach(c => {
+      const o = document.createElement("option"); o.value = c; o.textContent = c; $city.appendChild(o);
+    });
+    render(data.jobs);
+  } catch (e) { load(); }
+}
+$city.addEventListener("change", load);
+$q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(load, 250); });
+init();
+</script>
+</body>
+</html>

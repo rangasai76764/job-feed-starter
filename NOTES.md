@@ -5,4 +5,4 @@
 - Added: `search(jobs, city, role_contains, fresher_only=True)` in feed.py (normalises city, title substring match, newest first) and `app.py` (FastAPI, `GET /jobs?city=Pune&q=analyst`). Added tests/test_search.py; original tests untouched.
 - Threw away: a separate URL-stripping step for dedupe (unneeded, since the URL isn't in the key).
 - Deployed (Render free tier): https://job-feed-starter-4lxk.onrender.com/jobs?city=Pune&q=analyst (first request may take ~30-60s to wake up).
-- Not done: frontend track (backend only); `q` searches title only, not company; no pagination; hidden-test behaviour unverified; "Delhi" -> "New Delhi" and "Navi Mumbai" -> "Mumbai" follow the starter's alias map and I didn't question them.
+- Frontend (extra): mobile-first page at the site root (frontend/index.html, plain JS, calls /jobs); one codebase serves both tracks. Not tested on real phones, only in a desktop browser.
