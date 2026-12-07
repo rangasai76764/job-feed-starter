@@ -7,4 +7,4 @@
 - Threw away: nothing significant; I kept the starter's function names and structure and only changed their logic.
 - Deployed (Render free tier): https://job-feed-starter-4lxk.onrender.com/ and API https://job-feed-starter-4lxk.onrender.com/jobs?city=Pune&q=analyst (first request may take ~30-60s to wake up).
 - Frontend (extra): mobile-first page at the site root (frontend/index.html, plain JS, calls /jobs); one codebase serves both tracks. Not tested on real phones, only in a desktop browser.
-- Not done: `q` searches title only (not company); no pagination; hidden-test behaviour unverified; "Delhi" -> "New Delhi" and "Navi Mumbai" -> "Mumbai" follow the starter's alias map and I didn't question them.
+- Known limits: `q` searches title only (not company); no pagination; hidden-test behaviour unverified; "Delhi" -> "New Delhi" and "Navi Mumbai" -> "Mumbai" follow the starter's alias map and I didn't question them.
