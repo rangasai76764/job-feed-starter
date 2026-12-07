@@ -4,5 +4,5 @@
 - Broke: `dedupe` compared raw strings, so "Data Analyst"/"DATA ANALYST" and "Pune"/"pune" stayed duplicates. Key is now lower-cased, whitespace-trimmed, city-normalised. URL is not in the key, so utm params don't matter. (325 posts -> 231 unique.)
 - Added: `search(jobs, city, role_contains, fresher_only=True)` in feed.py (normalises city, title substring match, newest first) and `app.py` (FastAPI, `GET /jobs?city=Pune&q=analyst`). Added tests/test_search.py; original tests untouched.
 - Threw away: a separate URL-stripping step for dedupe (unneeded, since the URL isn't in the key).
-- Deployed (Render free tier): https://job-feed-starter-4lxk.onrender.com/jobs?city=Pune&q=analyst (first request may take ~30-60s to wake up).
+- Deployed (Render free tier): https://job-feed-starter-4lxk.onrender.com/, plus the API : https://job-feed-starter-4lxk.onrender.com/jobs?city=Pune&q=analyst (first request may take ~30-60s to wake up).
 - Frontend (extra): mobile-first page at the site root (frontend/index.html, plain JS, calls /jobs); one codebase serves both tracks. Not tested on real phones, only in a desktop browser.
